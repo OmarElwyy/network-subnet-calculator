@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-mode="dark"><head><meta charset="utf-8">
 <title>Network Subnet Calculator</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <meta name="robots" content="noindex">
@@ -15,6 +15,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-mode=dark][data-mode]{color-scheme:dark}:root[data-mode=light][data-mode]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
+html{touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,"Segoe UI Variable Text","Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
 header,main{max-width:1080px;margin:auto;padding-inline:max(16px,3vw)}
 header{padding-top:20px}
@@ -256,6 +257,8 @@ $('vcopy').onclick=e=>{const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;ret
 const mode=m=>{document.documentElement.dataset.mode=m;$('mode').textContent=m==='dark'?'Light mode':'Dark mode';try{window.setDarkTitleBar?.(m==='dark')}catch{}};
 let theme='dark';try{if(localStorage.getItem('subnetcalc-mode')==='light')theme='light'}catch{}
 mode(theme);$('mode').onclick=()=>{theme=theme==='dark'?'light':'dark';mode(theme);try{localStorage.setItem('subnetcalc-mode',theme)}catch{}};
+// iPhone ignores the viewport zoom limit in Safari, so stop the pinch itself.
+for(const g of['gesturestart','gesturechange'])document.addEventListener(g,e=>e.preventDefault(),{passive:false});
 addEventListener('hashchange',tab);
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,cur}));
 const start=d=>{try{const o=JSON.parse(localStorage.getItem('subnetcalc'));if(o&&Array.isArray(o.needs))S={...S,...o}}catch{}
