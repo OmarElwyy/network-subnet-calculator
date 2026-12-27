@@ -49,6 +49,8 @@ input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;ba
 input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--acc) var(--v),var(--fill) var(--v))}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 6px #0006}
 input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 6px #0006}
+.ipf{position:relative}.slash{display:none;position:absolute;right:5px;top:5px;bottom:5px;min-height:0;width:52px;padding:0;border-radius:10px;background:var(--tab);font-size:20px;font-weight:600}
+@media(pointer:coarse){.slash{display:block}.ipf input:not([type=range]){padding-right:64px}}
 .err{color:var(--acct);font-weight:500;margin:8px 0 0 4px}.err:empty{display:none}
 .note{color:var(--mute);font-size:15px;margin:0 0 18px;max-width:68ch}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
@@ -91,7 +93,7 @@ tr.bad td{color:var(--acct)}
 <nav aria-label="Tools"><a href="#subnet">Subnet</a><a href="#split">Split</a><a href="#vlsm">VLSM</a><a href="#ipv6">IPv6</a><a href="#masks">Masks</a></nav></header>
 <main>
 <section id="p-subnet">
- <div class="card"> <div class="fields"><div><label for="ip">IP address and prefix</label><input id="ip" autocomplete="off" spellcheck="false" placeholder="192.168.10.77/26"></div>
+ <div class="card"> <div class="fields"><div><label for="ip">IP address and prefix</label><div class="ipf"><input inputmode="decimal" id="ip" autocomplete="off" spellcheck="false" placeholder="192.168.10.77/26"><button type="button" class="slash" data-for="ip" aria-label="Insert slash">/</button></div></div>
  <div><label for="mask">Subnet mask</label><select id="mask"></select></div></div>
  <p class="err" id="e-ip" role="alert"></p>
  <div id="res"><div class="big" id="net"></div><p class="sub" id="sum"></p>
@@ -100,18 +102,18 @@ tr.bad td{color:var(--acct)}
  <input type="range" id="pfx" min="0" max="32" aria-label="Prefix length">
  </div></div><div class="card" id="res2"><dl id="out"></dl>
  <div class="row"><button id="prev">Previous subnet</button><button id="next">Next subnet</button><button id="copyall" class="go">Copy all results</button></div>
- </div><div class="card"><h2>Check another address</h2><label for="chk">IP address or network to compare</label><input id="chk" autocomplete="off" spellcheck="false" placeholder="192.168.10.100 or 192.168.10.0/24"><output id="chko" for="chk"></output></div>
+ </div><div class="card"><h2>Check another address</h2><label for="chk">IP address or network to compare</label><div class="ipf"><input inputmode="decimal" id="chk" autocomplete="off" spellcheck="false" placeholder="192.168.10.100 or 192.168.10.0/24"><button type="button" class="slash" data-for="chk" aria-label="Insert slash">/</button></div><output id="chko" for="chk"></output></div>
 </section>
 <section id="p-split" hidden>
  <h2>Split a network into equal subnets</h2><p class="note">Enter the network, then choose the size of each piece.</p>
- <div class="fields"><div><label for="sbase">Network</label><input id="sbase" autocomplete="off" spellcheck="false"></div><div><label for="snew">Split into</label><select id="snew"></select></div></div>
+ <div class="fields"><div><label for="sbase">Network</label><div class="ipf"><input inputmode="decimal" id="sbase" autocomplete="off" spellcheck="false"><button type="button" class="slash" data-for="sbase" aria-label="Insert slash">/</button></div></div><div><label for="snew">Split into</label><select id="snew"></select></div></div>
  <p class="err" id="e-split" role="alert"></p><div class="row"><button id="scopy" class="go">Copy as CSV</button></div>
  <table class="stack"><thead><tr><th>Subnet</th><th>First host</th><th>Last host</th><th>Broadcast</th></tr></thead><tbody id="sbody"></tbody></table>
  <div class="row"><button id="smore">Show more</button></div>
 </section>
 <section id="p-vlsm" hidden>
  <h2>Plan subnets by number of hosts</h2><p class="note">Count every address each network needs, including its router. The largest network is placed first. The networks shown at first are examples.</p>
- <div class="fields"><div><label for="vbase">Network to divide</label><input id="vbase" autocomplete="off" spellcheck="false"></div></div>
+ <div class="fields"><div><label for="vbase">Network to divide</label><div class="ipf"><input inputmode="decimal" id="vbase" autocomplete="off" spellcheck="false"><button type="button" class="slash" data-for="vbase" aria-label="Insert slash">/</button></div></div></div>
  <p class="err" id="e-vlsm" role="alert"></p>
  <div class="need" style="font-size:14px;font-weight:600"><span>Name</span><span>Hosts</span><button style="visibility:hidden;height:0;min-height:0;padding-block:0;border-block:0;font-size:16px" tabindex="-1" aria-hidden="true">Remove</button></div><div id="needs"></div>
  <div class="row"><button id="vadd">Add network</button><button id="vcopy" class="go">Copy as CSV</button></div>
@@ -137,7 +139,7 @@ const Net=(()=>{
  function ip(t){const m=/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(t);if(!m||m.slice(1).some(x=>+x>255||(x.length>1&&x[0]==='0')))return null;return m.slice(1).reduce((a,x)=>a*256+ +x,0)}
  // "a.b.c.d", "a.b.c.d/24" or "a.b.c.d 255.255.255.0"; p is null if not given
  function parse(t){
-  const a=t.trim().split(/\s*\/\s*|\s+/),n=ip(a[0]);
+  const a=t.trim().replace(/\s*\/$/,'').split(/\s*\/\s*|\s+/),n=ip(a[0]);
   if(!t.trim())return{err:'Enter an IP address, such as 192.168.10.77/26.'};
   if(n===null||a.length>2)return{err:'That is not a valid IPv4 address. Use four numbers from 0 to 255, with no leading zeros.'};
   if(a.length===1)return{n,p:null};
@@ -233,6 +235,10 @@ function tab(){const t=TABS.includes(location.hash.slice(1))?location.hash.slice
 $('mask').innerHTML=Array.from({length:33},(_,p)=>`<option value="${p}">${N.str(N.mask(p))} (/${p})</option>`).join('');
 $('bits').innerHTML=[0,1,2,3].map(o=>`<div class="oct"><b></b>${[0,1,2,3,4,5,6,7].map(k=>`<button tabindex="-1" data-p="${o*8+k+1}" aria-label="Set prefix to ${o*8+k+1}"></button>`).join('')}</div>`).join('');
 $('mbody').innerHTML=Array.from({length:33},(_,k)=>{const p=32-k;return`<tr><td><button data-m="${p}">/${p}</button></td><td>${N.str(N.mask(p))}</td><td>${N.str(N.size(p)-1)}</td><td>${fmt(N.size(p))}</td><td>${fmt(N.usable(p))}</td></tr>`}).join('');
+// Number keypads have no "/" and may type a comma or Arabic digits, depending on the phone's region.
+const tidy=t=>t.replace(/[\u0660-\u0669\u06f0-\u06f9]/g,c=>c.charCodeAt()&15).replace(/[,\u066b\u060c]/g,'.').replace(/^(\s*(?:\d+\.){3}\d+)\.$/,'$1/');
+document.addEventListener('input',e=>{const f=e.target;if(f.inputMode!=='decimal')return;const v=tidy(f.value);if(v!==f.value){const at=f.selectionStart;f.value=v;f.setSelectionRange(at,at)}},true);
+document.querySelectorAll('.slash').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>{const f=$(b.dataset.for);if(!f.value.includes('/')){f.value=f.value.replace(/\.$/,'')+'/';f.dispatchEvent(new Event('input',{bubbles:true}))}f.focus();const n=f.value.indexOf('/')+1;f.setSelectionRange(n,f.value.length)})});
 const draw={ip:subnet,chk:subnet,sbase:()=>{splitN=64;split()},vbase:vlsm,ip6:six};
 for(const id in draw)$(id).addEventListener('input',e=>{S[id]=e.target.value;draw[id]();save()});
 $('mask').addEventListener('change',e=>setP(+e.target.value));$('pfx').addEventListener('input',e=>setP(+e.target.value));

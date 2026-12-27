@@ -1,5 +1,5 @@
 // Keeps the whole app on the phone so it opens without internet.
-const CACHE = 'subnet-fc9f3f4666';
+const CACHE = 'subnet-9eb715c76c';
 const FILES = ['./', './font.woff2', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
