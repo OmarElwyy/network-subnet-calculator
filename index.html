@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark"><head><meta charset="utf-8">
+<title>Network Subnet Calculator</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Subnet Calc"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#1f1e1c">
+<style>
+@font-face{font-family:Figtree;src:url(font.woff2) format("woff2");font-weight:300 900;font-display:swap}
+#offline{color:var(--mute);font-size:14px;text-align:center;margin:20px 0 0}
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#1f1e1c);--card:light-dark(#fff,#2a2927);--fill:light-dark(#efece4,#383633);--hover:light-dark(#e4e0d5,#474540);--ink:light-dark(#262522,#f3f1ea);--mute:light-dark(#68655d,#b0aca1);--line:light-dark(#e6e2d8,#3a3835);--acc:#dd7d5d;--on:#241510;--acct:light-dark(#a64a2b,#eb9a7e);--sh:light-dark(0 1px 2px #0000000a,0 8px 28px #00000033);--sh2:0 1px 2px #00000022;--tab:light-dark(#fff,#56534c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=dark][data-mode]{color-scheme:dark}:root[data-mode=light][data-mode]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,"Segoe UI Variable Text","Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+header,main{max-width:1080px;margin:auto;padding-inline:max(16px,3vw)}
+header{padding-top:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+#mode{flex:none;white-space:nowrap}
+h1{line-height:1.2;font-size:22px;font-weight:600;letter-spacing:-.01em;margin:0}
+h2{font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.2;margin:0 0 6px}
+nav{display:flex;width:fit-content;max-width:100%;overflow-x:auto;scrollbar-width:none;gap:2px;padding:4px;background:var(--fill);border-radius:999px}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:500;transition:background .15s,color .15s}
+nav a:hover{color:var(--ink)}
+nav a[aria-current]{color:var(--ink);background:var(--tab);box-shadow:var(--sh2)}
+main{padding-block:20px 56px}
+[hidden]{display:none!important}
+.card,#p-split,#p-vlsm,#p-ipv6,#p-masks{background:var(--card);border-radius:24px;padding:clamp(18px,3vw,32px);box-shadow:var(--sh)}
+.card+.card{margin-top:16px}
+label{display:block;font-size:14px;font-weight:500;color:var(--mute);margin:0 0 6px 4px}
+input,select,button{font:inherit;color:inherit;min-height:44px}
+input:not([type=range]),select{width:100%;background:var(--fill);border:1.5px solid transparent;border-radius:14px;padding:9px 14px;transition:background .15s,border-color .15s}
+input:not([type=range]):hover,select:hover{background:var(--hover)}
+input::placeholder{color:var(--mute);opacity:1}
+select{appearance:none;padding-right:40px;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(-45deg,transparent 50%,var(--mute) 50%);background-size:6px 6px;background-position:right 22px center,right 16px center;background-repeat:no-repeat;text-overflow:ellipsis}
+select option{background:var(--card);color:var(--ink)}
+button{background:var(--fill);border:0;border-radius:999px;padding:6px 18px;font-weight:500;cursor:pointer;transition:background .15s,transform .1s}
+button:hover{background:var(--hover)}button:active{transform:scale(.97)}
+button.go{background:var(--acc);color:var(--on)}button.go:hover{background:#e68f72}
+button:disabled{opacity:.4;pointer-events:none}
+:focus-visible{outline:2px solid var(--acct);outline-offset:2px}
+input:not([type=range]):focus-visible,select:focus-visible{outline:0;border-color:var(--acc);background-color:var(--card)}
+input[aria-invalid=true]{border-color:var(--acc)!important}
+input[type=range]{--v:80%;appearance:none;width:100%;height:44px;min-height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--acc) var(--v),var(--fill) var(--v))}
+input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--acc) var(--v),var(--fill) var(--v))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 6px #0006}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 6px #0006}
+.err{color:var(--acct);font-weight:500;margin:8px 0 0 4px}.err:empty{display:none}
+.note{color:var(--mute);font-size:15px;margin:0 0 18px;max-width:68ch}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.big{font-size:clamp(26px,7.4vw,68px);font-weight:600;line-height:1.1;letter-spacing:-.03em;margin:28px 0 4px;white-space:nowrap}
+.big span{color:var(--acct)}
+.sub{margin:0 0 24px;font-size:17px;color:var(--mute)}
+.bits{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.oct{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.oct b{grid-column:1/-1;font-size:16px;font-weight:600;margin-left:2px}
+.oct button{min-height:48px;padding:0;border-radius:9px;background:var(--fill);font-size:15px}
+.oct button:hover{background:var(--hover)}
+.oct button.h{background:var(--acc);color:var(--on)}
+.key{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:500;color:var(--mute);margin:12px 2px 0}
+.key span+span{color:var(--acct)}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 32px;margin:0}
+dl div{display:grid;grid-template-columns:130px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:50px;border-bottom:1px solid var(--line)}
+dt{color:var(--mute);font-size:15px}dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+dl button{background:none;font-size:14px;padding:6px 12px;color:var(--mute)}dl button:hover{color:var(--ink);background:var(--fill)}
+td button{color:var(--acct);font-weight:600;padding:6px 16px}
+#out6{margin-top:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 0}
+#needs+.row{margin-block:12px 0}
+.dim{opacity:.4}
+output{display:block;font-size:18px;font-weight:500;margin:14px 0 0 4px}output:empty{display:none}
+table{width:100%;border-collapse:collapse;margin-top:16px}
+th,td{text-align:start;padding:11px 12px 11px 0;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+th{font-size:14px;color:var(--mute);font-weight:500}td:first-child{font-weight:600}
+tr.bad td{color:var(--acct)}
+.need{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px;margin-bottom:8px}
+.need>span{color:var(--mute);margin-left:4px;margin-top:18px}
+.bar{display:flex;height:44px;margin:24px 0 10px;gap:4px}
+.bar i{background:var(--acc);min-width:5px;border-radius:10px}.bar i:nth-child(3n+2){background:light-dark(#e9a88f,#a85f47)}.bar i:nth-child(3n){background:light-dark(#8d8779,#8b867a)}.bar i.f{background:var(--fill)}
+@media(max-width:760px){.bits{grid-template-columns:1fr 1fr}dl{grid-template-columns:1fr}dl div{grid-template-columns:104px minmax(0,1fr) auto}.oct button{min-height:44px;border-radius:6px;font-size:14px}.oct{gap:2px}}
+@media(max-width:600px){h1{font-size:18px}#mode{padding-inline:14px;font-size:15px}nav{width:100%;justify-content:space-between}nav a{padding:0 10px;font-size:15px}dl div{grid-template-columns:92px minmax(0,1fr) auto;gap:6px}dl button{padding:6px 4px}.need input:not([type=range]){padding-inline:10px}.card,#p-split,#p-vlsm,#p-ipv6,#p-masks{border-radius:20px}.need{grid-template-columns:minmax(0,1fr) 72px auto}.need button{padding-inline:12px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+<header><div class="top"><h1>Network Subnet Calculator</h1><button id="mode">Light mode</button></div>
+<nav aria-label="Tools"><a href="#subnet">Subnet</a><a href="#split">Split</a><a href="#vlsm">VLSM</a><a href="#ipv6">IPv6</a><a href="#masks">Masks</a></nav></header>
+<main>
+<section id="p-subnet">
+ <div class="card"> <div class="fields"><div><label for="ip">IP address and prefix</label><input id="ip" autocomplete="off" spellcheck="false" placeholder="192.168.10.77/26"></div>
+ <div><label for="mask">Subnet mask</label><select id="mask"></select></div></div>
+ <p class="err" id="e-ip" role="alert"></p>
+ <div id="res"><div class="big" id="net"></div><p class="sub" id="sum"></p>
+ <div class="bits" id="bits"></div>
+ <div class="key"><span id="kn"></span><span id="kh"></span></div>
+ <input type="range" id="pfx" min="0" max="32" aria-label="Prefix length">
+ </div></div><div class="card" id="res2"><dl id="out"></dl>
+ <div class="row"><button id="prev">Previous subnet</button><button id="next">Next subnet</button><button id="copyall" class="go">Copy all results</button></div>
+ </div><div class="card"><h2>Check another address</h2><label for="chk">IP address or network to compare</label><input id="chk" autocomplete="off" spellcheck="false" placeholder="192.168.10.100 or 192.168.10.0/24"><output id="chko" for="chk"></output></div>
+</section>
+<section id="p-split" hidden>
+ <h2>Split a network into equal subnets</h2><p class="note">Enter the network, then choose the size of each piece.</p>
+ <div class="fields"><div><label for="sbase">Network</label><input id="sbase" autocomplete="off" spellcheck="false"></div><div><label for="snew">Split into</label><select id="snew"></select></div></div>
+ <p class="err" id="e-split" role="alert"></p><div class="row"><button id="scopy" class="go">Copy as CSV</button></div>
+ <table class="stack"><thead><tr><th>Subnet</th><th>First host</th><th>Last host</th><th>Broadcast</th></tr></thead><tbody id="sbody"></tbody></table>
+ <div class="row"><button id="smore">Show more</button></div>
+</section>
+<section id="p-vlsm" hidden>
+ <h2>Plan subnets by number of hosts</h2><p class="note">Count every address each network needs, including its router. The largest network is placed first. The networks shown at first are examples.</p>
+ <div class="fields"><div><label for="vbase">Network to divide</label><input id="vbase" autocomplete="off" spellcheck="false"></div></div>
+ <p class="err" id="e-vlsm" role="alert"></p>
+ <div class="need" style="font-size:14px;font-weight:600"><span>Name</span><span>Hosts</span><button style="visibility:hidden;height:0;min-height:0;padding-block:0;border-block:0;font-size:16px" tabindex="-1" aria-hidden="true">Remove</button></div><div id="needs"></div>
+ <div class="row"><button id="vadd">Add network</button><button id="vcopy" class="go">Copy as CSV</button></div>
+ <div class="bar" id="bar" aria-hidden="true"></div><p class="note" id="vsum"></p>
+ <table class="stack"><thead><tr><th>Name</th><th>Hosts needed</th><th>Subnet</th><th>Mask</th><th>Host range</th><th>Broadcast</th><th>Usable</th></tr></thead><tbody id="vbody"></tbody></table>
+</section>
+<section id="p-ipv6" hidden>
+ <h2>IPv6 network</h2><p class="note">Enter an IPv6 address with its prefix length.</p>
+ <label for="ip6">IPv6 address and prefix</label><input id="ip6" autocomplete="off" spellcheck="false"><p class="err" id="e-ip6" role="alert"></p><dl id="out6"></dl>
+</section>
+<section id="p-masks" hidden>
+ <h2>Every IPv4 mask</h2><p class="note">Choose a prefix to open it in the calculator.</p>
+ <table class="stack"><thead><tr><th>Prefix</th><th>Subnet mask</th><th>Wildcard</th><th>Addresses</th><th>Usable hosts</th></tr></thead><tbody id="mbody"></tbody></table>
+</section>
+<p id="offline" role="status"></p>
+</main>
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+// ---- Address maths (no page access) ----
+const Net=(()=>{
+ const size=p=>2**(32-p), str=n=>[24,16,8,0].map(s=>Math.floor(n/2**s)%256).join('.');
+ const mask=p=>2**32-size(p), base=(n,p)=>n-n%size(p);
+ function ip(t){const m=/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(t);if(!m||m.slice(1).some(x=>+x>255||(x.length>1&&x[0]==='0')))return null;return m.slice(1).reduce((a,x)=>a*256+ +x,0)}
+ // "a.b.c.d", "a.b.c.d/24" or "a.b.c.d 255.255.255.0"; p is null if not given
+ function parse(t){
+  const a=t.trim().split(/\s*\/\s*|\s+/),n=ip(a[0]);
+  if(!t.trim())return{err:'Enter an IP address, such as 192.168.10.77/26.'};
+  if(n===null||a.length>2)return{err:'That is not a valid IPv4 address. Use four numbers from 0 to 255, with no leading zeros.'};
+  if(a.length===1)return{n,p:null};
+  if(/^\d{1,2}$/.test(a[1]))return +a[1]<=32?{n,p:+a[1]}:{err:'The prefix must be from 0 to 32.'};
+  const m=ip(a[1]);for(let p=0;p<=32;p++)if(mask(p)===m)return{n,p};
+  return{err:'That is not a valid prefix or subnet mask.'}}
+ const usable=p=>p===32?1:p===31?2:size(p)-2;
+ function info(n,p){const b=base(n,p),e=b+size(p)-1;return{n,p,net:b,end:e,first:p>30?b:b+1,last:p>30?e:e-1,usable:usable(p),total:size(p)}}
+ function kind(n){const R=[['0.0.0.0',8,'This network (reserved)'],['10.0.0.0',8,'Private'],['100.64.0.0',10,'Shared, carrier NAT'],['127.0.0.0',8,'Loopback'],['169.254.0.0',16,'Link-local'],['172.16.0.0',12,'Private'],['192.0.2.0',24,'Documentation'],['192.168.0.0',16,'Private'],['198.18.0.0',15,'Benchmark testing'],['198.51.100.0',24,'Documentation'],['203.0.113.0',24,'Documentation'],['224.0.0.0',4,'Multicast'],['255.255.255.255',32,'Broadcast'],['240.0.0.0',4,'Reserved']];
+  return(R.find(([a,p])=>base(n,p)===ip(a))||[0,0,'Public'])[2]}
+ const cls=n=>{const o=Math.floor(n/2**24);return o<128?'A':o<192?'B':o<224?'C':o<240?'D':'E'};
+ function vlsm(b,p,needs){let at=base(b,p);const end=at+size(p),rows=needs.map((x,i)=>({...x,i})).sort((x,y)=>y.hosts-x.hosts||x.i-y.i);
+  for(const r of rows){let q=30;while(q>=0&&usable(q)<r.hosts)q--;if(q<0||at+size(q)>end){r.bad=true;continue}r.info=info(at,q);at+=size(q)}
+  return{rows,at,end}}
+ function free(at,end){const o=[];while(at<end){let q=32;while(q>0&&at%size(q-1)===0&&at+size(q-1)<=end)q--;o.push(str(at)+'/'+q);at+=size(q)}return o}
+ // IPv6 as BigInt
+ function p6(t){t=t.trim().toLowerCase();const[a,pr,x]=t.split('/');if(x!==undefined)return null;const p=pr===undefined?64:/^\d{1,3}$/.test(pr)?+pr:999;if(p>128)return null;
+  let s=a;const v=/^(.*:)(\d+\.\d+\.\d+\.\d+)$/.exec(s);if(v){const n=ip(v[2]);if(n===null)return null;s=v[1]+Math.floor(n/65536).toString(16)+':'+(n%65536).toString(16)}
+  const h=s.split('::');if(h.length>2)return null;const L=h[0]?h[0].split(':'):[],R=h[1]?h[1].split(':'):[];
+  const f=8-L.length-R.length;if(h.length===2?f<1:f!==0)return null;const g=[...L,...Array(f).fill('0'),...R];
+  if(!g.every(q=>/^[0-9a-f]{1,4}$/.test(q)))return null;return{n:g.reduce((x,q)=>x<<16n|BigInt('0x'+q),0n),p}}
+ const g6=n=>Array.from({length:8},(_,i)=>Number(n>>BigInt(112-16*i)&0xffffn).toString(16));
+ const full=n=>g6(n).map(x=>x.padStart(4,'0')).join(':');
+ function short(n){const g=g6(n);let best=0,at=-1;for(let i=0;i<8;i++){let j=i;while(j<8&&g[j]==='0')j++;if(j-i>best&&j-i>1){best=j-i;at=i}}return at<0?g.join(':'):g.slice(0,at).join(':')+'::'+g.slice(at+best).join(':')}
+ function kind6(n){const inn=(a,p)=>n>>BigInt(128-p)===p6(a).n>>BigInt(128-p);return n===0n?'Unspecified':n===1n?'Loopback':([['ff00::',8,'Multicast'],['fe80::',10,'Link-local'],['fc00::',7,'Unique local (private)'],['2001:db8::',32,'Documentation'],['3fff::',20,'Documentation'],['64:ff9b::',96,'NAT64'],['::ffff:0:0',96,'IPv4-mapped'],['2002::',16,'6to4'],['2000::',3,'Global unicast (public)']].find(([a,p])=>inn(a,p))||[0,0,'Reserved'])[2]}
+ return{size,str,mask,base,ip,parse,usable,info,kind,cls,vlsm,free,p6,full,short,kind6}})();
+if(typeof module!=='undefined')module.exports=Net;
+</script>
+<script>
+{
+const N=Net,$=i=>document.getElementById(i),fmt=n=>n.toLocaleString('en-US'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+let S={ip:'192.168.10.77/26',chk:'',sbase:'192.168.10.0/24',snew:26,vbase:'10.20.0.0/22',ip6:'2001:db8:20:5::1/64',needs:[{name:'Staff',hosts:200},{name:'Guest Wi-Fi',hosts:120},{name:'Cameras',hosts:50},{name:'Router link',hosts:2}]};
+let cur={n:0,p:24},splitN=64,splitI=null,plan=null,last=[];
+const TABS=['subnet','split','vlsm','ipv6','masks'];
+const save=()=>{try{localStorage.setItem('subnetcalc',JSON.stringify(S))}catch{}};
+async function copy(b,t){const old=b.dataset.t||(b.dataset.t=b.textContent);let ok=true;
+ try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
+ b.textContent=ok?'Copied':'Copy failed';setTimeout(()=>b.textContent=old,1400)}
+const err=(id,e,m)=>{$(e).textContent=m||'';$(id).setAttribute('aria-invalid',!!m)};
+const list=(el,rows)=>el.innerHTML=rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd><button data-c="${esc(v)}" aria-label="Copy ${k}">Copy</button></div>`).join('');
+
+function subnet(){
+ const r=N.parse(S.ip);err('ip','e-ip',r.err);$('res').classList.toggle('dim',!!r.err);$('res2').classList.toggle('dim',!!r.err);
+ if(!r.err)cur={n:r.n,p:r.p??cur.p};
+ const i=N.info(cur.n,cur.p),p=i.p,s=N.str;
+ $('net').innerHTML=s(i.net)+'<span>/'+p+'</span>';
+ $('sum').textContent=`${fmt(i.usable)} usable ${i.usable===1?'address':'addresses'}, ${s(i.first)} to ${s(i.last)}`;
+ $('mask').value=p;$('pfx').value=p;$('pfx').style.setProperty('--v',p/32*100+'%');$('pfx').setAttribute('aria-valuetext','/'+p);
+ const bin=cur.n.toString(2).padStart(32,'0');
+ [...$('bits').querySelectorAll('button')].forEach((b,k)=>{b.textContent=bin[k];b.className=k<p?'':'h'});
+ [...$('bits').querySelectorAll('b')].forEach((b,k)=>b.textContent=s(cur.n).split('.')[k]);
+ $('kn').textContent=p+' network bits';$('kh').textContent=(32-p)+' host bits';
+ last=[['Network',s(i.net)+'/'+p],['Broadcast',p>30?'None':s(i.end)],['First host',s(i.first)],['Last host',s(i.last)],['Subnet mask',s(N.mask(p))],['Wildcard',s(i.total-1)],['Usable hosts',fmt(i.usable)],['All addresses',fmt(i.total)],['Address type',N.kind(cur.n)],['Class',N.cls(cur.n)],['Reverse DNS',s(cur.n).split('.').reverse().join('.')+'.in-addr.arpa'],['Mask in hex','0x'+N.mask(p).toString(16).padStart(8,'0').toUpperCase()]];
+ list($('out'),last);
+ $('prev').disabled=i.net===0;$('next').disabled=i.end===2**32-1;
+ check(i)}
+function check(i){let m='';if(S.chk.trim()){const c=N.parse(S.chk);if(c.err)m=c.err;else{
+ const q=N.info(c.n,c.p??32),me=N.str(i.net)+'/'+i.p,it=c.p===null?N.str(c.n):N.str(q.net)+'/'+q.p;
+ m=q.net===i.net&&q.p===i.p?`${it} is the same network.`:q.net>=i.net&&q.end<=i.end?`${it} is inside ${me}.`:q.net<=i.net&&q.end>=i.end?`${it} contains ${me}, so they overlap.`:`${it} is outside ${me}. No overlap.`;
+ if(c.p===null&&i.p<31&&c.n===i.net)m+=' It is the network address, so a host cannot use it.';if(c.p===null&&i.p<31&&c.n===i.end)m+=' It is the broadcast address, so a host cannot use it.'}}
+ $('chko').textContent=m}
+const setP=p=>{S.ip=N.str(cur.n)+'/'+p;$('ip').value=S.ip;subnet();save()};
+const move=d=>{const i=N.info(cur.n,cur.p);cur.n=d<0?i.net-i.total:i.end+1;setP(cur.p)};
+
+function based(id,e){const r=N.parse(S[id]);if(!r.err&&r.p===null)r.err='Add a prefix, such as /24.';err(id,e,r.err);return r.err?null:N.info(r.n,r.p)}
+function split(){
+ const i=splitI=based('sbase','e-split');$('scopy').disabled=!i||i.p===32;
+ if(i&&i.p===32){splitI=null;err('sbase','e-split','A /32 is a single address and cannot be split.')}
+ if(!splitI){$('sbody').innerHTML='';$('snew').innerHTML='';$('smore').hidden=true;return}
+ const o=[];for(let q=i.p+1;q<=32;q++)o.push(`<option value="${q}">${fmt(2**(q-i.p))} × /${q}, ${fmt(N.usable(q))} usable each</option>`);
+ $('snew').innerHTML=o.join('');const q=Math.min(32,Math.max(i.p+1,S.snew));$('snew').value=q;
+ const all=2**(q-i.p),c=Math.min(all,splitN);
+ $('sbody').innerHTML=rows(q,c).map(r=>'<tr>'+r.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('');
+ $('smore').hidden=c>=all;$('smore').textContent=`Show more (${fmt(c)} of ${fmt(all)})`}
+const rows=(q,c)=>Array.from({length:c},(_,k)=>{const x=N.info(splitI.net+k*N.size(q),q);return[N.str(x.net)+'/'+q,N.str(x.first),N.str(x.last),q>30?'None':N.str(x.end)]});
+
+function needs(){$('needs').innerHTML=S.needs.map((x,k)=>`<div class="need"><input id="vn${k}" data-k="${k}" data-f="name" aria-label="Name of network ${k+1}" value="${esc(x.name)}"><input id="vh${k}" data-k="${k}" data-f="hosts" type="number" min="1" inputmode="numeric" aria-label="Hosts in network ${k+1}" value="${esc(x.hosts)}"><button data-del="${k}" aria-label="Remove network ${k+1}">Remove</button></div>`).join('')}
+function vlsm(){
+ const i=based('vbase','e-vlsm');plan=null;$('vcopy').disabled=true;$('vbody').innerHTML=$('bar').innerHTML='';$('vsum').textContent='';if(!i)return;
+ const ok=S.needs.filter(x=>Number.isInteger(+x.hosts)&&+x.hosts>0).map(x=>({name:x.name||'Unnamed',hosts:+x.hosts}));
+ if(ok.length<S.needs.length)$('e-vlsm').textContent='Networks without a whole number of hosts are left out.';
+ plan=N.vlsm(i.net,i.p,ok);const s=N.str,bad=plan.rows.filter(r=>r.bad),fr=N.free(plan.at,plan.end);
+ if(bad.length)$('e-vlsm').textContent=`Not enough space for ${bad.map(r=>r.name).join(', ')}. Use a larger network or fewer hosts.`;
+ $('vcopy').disabled=!plan.rows.length;
+ $('vbody').innerHTML=plan.rows.map(r=>r.bad?`<tr class="bad"><td>${esc(r.name)}</td><td>${fmt(r.hosts)}</td><td>Does not fit</td><td></td><td></td><td></td><td></td></tr>`:`<tr><td>${esc(r.name)}</td><td>${fmt(r.hosts)}</td><td>${s(r.info.net)}/${r.info.p}</td><td>${s(N.mask(r.info.p))}</td><td>${s(r.info.first)} to ${s(r.info.last)}</td><td>${s(r.info.end)}</td><td>${fmt(r.info.usable)}</td></tr>`).join('');
+ $('bar').innerHTML=plan.rows.filter(r=>!r.bad).map(r=>`<i style="flex:${r.info.total/i.total}"></i>`).join('')+(fr.length?`<i class="f" style="flex:${(plan.end-plan.at)/i.total}"></i>`:'');
+ $('vsum').textContent=`${fmt(plan.at-i.net)} of ${fmt(i.total)} addresses assigned. `+(fr.length?'Still free: '+fr.join(', ')+'.':'Nothing is left free.')}
+function six(){const r=N.p6(S.ip6);err('ip6','e-ip6',r?'':'That is not a valid IPv6 address. Example: 2001:db8:20:5::1/64');$('out6').classList.toggle('dim',!r);if(!r)return;
+ const h=BigInt(128-r.p),b=r.n>>h<<h,e=b+(1n<<h)-1n,c=1n<<h;
+ list($('out6'),[['Network',N.short(b)+'/'+r.p],['Address type',N.kind6(r.n)],['First address',N.short(b)],['Last address',N.short(e)],['Short form',N.short(r.n)],['Full form',N.full(r.n)],['All addresses',h>53n?`2^${h} (about ${Number(c).toExponential(2).replace('e+',' × 10^')})`:c.toLocaleString('en-US')],['/64 networks',r.p<=64?(1n<<BigInt(64-r.p)).toLocaleString('en-US'):'Smaller than one /64'],['Reverse DNS',N.full(r.n).replace(/:/g,'').split('').reverse().join('.')+'.ip6.arpa']])}
+function tab(){const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'subnet';TABS.forEach(x=>$('p-'+x).hidden=x!==t);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+
+$('mask').innerHTML=Array.from({length:33},(_,p)=>`<option value="${p}">${N.str(N.mask(p))} (/${p})</option>`).join('');
+$('bits').innerHTML=[0,1,2,3].map(o=>`<div class="oct"><b></b>${[0,1,2,3,4,5,6,7].map(k=>`<button tabindex="-1" data-p="${o*8+k+1}" aria-label="Set prefix to ${o*8+k+1}"></button>`).join('')}</div>`).join('');
+$('mbody').innerHTML=Array.from({length:33},(_,k)=>{const p=32-k;return`<tr><td><button data-m="${p}">/${p}</button></td><td>${N.str(N.mask(p))}</td><td>${N.str(N.size(p)-1)}</td><td>${fmt(N.size(p))}</td><td>${fmt(N.usable(p))}</td></tr>`}).join('');
+const draw={ip:subnet,chk:subnet,sbase:()=>{splitN=64;split()},vbase:vlsm,ip6:six};
+for(const id in draw)$(id).addEventListener('input',e=>{S[id]=e.target.value;draw[id]();save()});
+$('mask').addEventListener('change',e=>setP(+e.target.value));$('pfx').addEventListener('input',e=>setP(+e.target.value));
+$('bits').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setP(+b.dataset.p)});
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('copyall').onclick=e=>copy(e.target,last.map(r=>r.join(': ')).join('\n'));
+document.addEventListener('click',e=>{const c=e.target.closest('[data-c]'),m=e.target.closest('[data-m]');if(c)copy(c,c.dataset.c);if(m){setP(+m.dataset.m);location.hash='subnet';scrollTo(0,0)}});
+$('snew').addEventListener('change',e=>{S.snew=+e.target.value;splitN=64;split();save()});
+$('smore').onclick=()=>{splitN+=192;split()};
+$('scopy').onclick=e=>{const q=+$('snew').value,all=2**(q-splitI.p),c=Math.min(all,65536);copy(e.target,'Subnet,First host,Last host,Broadcast\n'+rows(q,c).map(r=>r.join(',')).join('\n'));if(c<all)$('e-split').textContent='The copy holds the first 65,536 subnets.'};
+$('needs').addEventListener('input',e=>{const d=e.target.dataset;S.needs[d.k][d.f]=e.target.value;vlsm();save()});
+$('needs').addEventListener('click',e=>{const k=e.target.dataset.del;if(k!==undefined){S.needs.splice(k,1);needs();vlsm();save()}});
+$('vadd').onclick=()=>{S.needs.push({name:'',hosts:10});needs();vlsm();save();$('vn'+(S.needs.length-1)).focus()};
+$('vcopy').onclick=e=>{const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};copy(e.target,'Name,Hosts needed,Subnet,Mask,First host,Last host,Broadcast,Usable\n'+plan.rows.map(r=>r.bad?[q(r.name),r.hosts,'Does not fit'].join(','):[q(r.name),r.hosts,N.str(r.info.net)+'/'+r.info.p,N.str(N.mask(r.info.p)),N.str(r.info.first),N.str(r.info.last),N.str(r.info.end),r.info.usable].join(',')).join('\n'))};
+const mode=m=>{document.documentElement.dataset.mode=m;$('mode').textContent=m==='dark'?'Light mode':'Dark mode';try{window.setDarkTitleBar?.(m==='dark')}catch{}};
+let theme='dark';try{if(localStorage.getItem('subnetcalc-mode')==='light')theme='light'}catch{}
+mode(theme);$('mode').onclick=()=>{theme=theme==='dark'?'light':'dark';mode(theme);try{localStorage.setItem('subnetcalc-mode',theme)}catch{}};
+addEventListener('hashchange',tab);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,cur}));
+const start=d=>{try{const o=JSON.parse(localStorage.getItem('subnetcalc'));if(o&&Array.isArray(o.needs))S={...S,...o}}catch{}
+ if(d?.S)S={...S,...d.S};if(d?.cur)cur=d.cur;for(const id in draw)$(id).value=S[id];needs();subnet();split();vlsm();six();tab()};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script><script>
+{const o=document.getElementById('offline'),app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+ navigator.storage?.persist?.().catch(()=>{});
+ o.textContent=app?'Saved on this device. Works without internet.':'To install on iPhone: tap Share, then Add to Home Screen. Then open the app once from its icon while you are online.'}).catch(()=>{o.textContent='Could not save the app for offline use. Reload while you are online.'});
+else o.textContent='This browser cannot save the app for offline use.'}
+</script></body></html>
